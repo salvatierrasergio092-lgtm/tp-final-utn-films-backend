@@ -59,3 +59,13 @@ Este es el proyecto para el trabajo práctico final de backend. Es una API REST 
 - `POST /films` — Crea una nueva película (`title`, `year`, `genre`, `director`, `synopsis`, `posterUrl`).
 - `PATCH /films/:id` — Modifica los datos de una película existente.
 - `DELETE /films/:id` — Elimina una película por su ID.
+
+## Envío de correo de bienvenida (Nodemailer)
+
+Para mejorar la experiencia de registro, implementé el envío automático de un correo de bienvenida cuando un usuario crea su cuenta (`POST /api/users/register`), utilizando **Nodemailer** (`src/utils/mailer.js`) conectado con una cuenta de Gmail mediante contraseña de aplicación (`GMAIL_USER` y `GMAIL_PASS`).
+
+### Cómo funciona y comportamiento en Render
+
+- **Envío en segundo plano:** Una vez que el usuario se guarda en MongoDB, disparo el envío del correo de forma asíncrona sin bloquear la respuesta al cliente. De esta forma, el frontend recibe la confirmación (`201 Created`) al instante sin tener que esperar al servidor de correo.
+- **Manejo de errores:** Le agregué un `.catch()` para capturar cualquier fallo en el envío y mostrarlo por consola sin que rompa la creación de la cuenta.
+- **Aclaración sobre el despliegue en Render:** En local (entorno de desarrollo) el correo llega normalmente. En producción, como el plan gratuito de Render bloquea los puertos SMTP salientes (`465` y `587`), el servidor registra un `Connection timeout` controlado en los logs, pero el registro y el inicio de sesión siguen funcionando con normalidad.
