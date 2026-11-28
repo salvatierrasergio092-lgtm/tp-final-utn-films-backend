@@ -53,14 +53,12 @@ const registerUser = async (req, res) => {
       password: passwordEncrypted,
     });
 
-    try {
-      await sendWelcomeEmail(newUser.email, newUser.name);
-    } catch (mailError) {
+    sendWelcomeEmail(newUser.email, newUser.name).catch((mailError) => {
       console.log(
         "No se pudo enviar el mail de bienvenida:",
         mailError.message,
       );
-    }
+    });
 
     const userResponse = newUser.toObject();
     delete userResponse.password;
