@@ -2,6 +2,7 @@ import { User } from "../models/userModel.js";
 import bcryptjs from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { successResponse, errorResponse } from "../utils/index.js";
+import { sendWelcomeEmail } from "../utils/mailer.js";
 import { registerSchema, loginSchema } from "../validators/userValidators.js";
 import dotenv from "dotenv";
 
@@ -51,6 +52,15 @@ const registerUser = async (req, res) => {
       email,
       password: passwordEncrypted,
     });
+
+    try {
+      await sendWelcomeEmail(newUser.email, newUser.name);
+    } catch (mailError) {
+      console.log(
+        "No se pudo enviar el mail de bienvenida:",
+        mailError.message,
+      );
+    }
 
     const userResponse = newUser.toObject();
     delete userResponse.password;
